@@ -9,6 +9,7 @@ Sistema web de adoção responsável para uma ONG fictícia. Visitantes consulta
 - Autenticação: access tokens Bearer do AdonisJS, armazenados e validados pelo backend
 - Testes: Japa
 
+
 ## Pré-requisitos
 
 - **Node.js 24 ou superior** (obrigatório — a execução de TypeScript nativo do Adonis depende de uma API introduzida nessa versão; ver [Troubleshooting](#troubleshooting) se estiver em uma versão anterior)

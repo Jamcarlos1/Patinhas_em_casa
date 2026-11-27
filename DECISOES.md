@@ -2,13 +2,13 @@
 
 ## Tema e stack
 
-Optamos por um domínio de adoção de animais por permitir demonstrar, com um fluxo compreensível, os quatro pilares exigidos: catálogo de opções, formulário público, persistência com status e gestão administrativa. Para o frontend, escolhemos React com Vite e Material UI, priorizando velocidade de construção de uma SPA responsiva com componentes prontos e testados. Para o backend, escolhemos AdonisJS com Lucid ORM, que integra validação, migrations e autenticação sem depender de bibliotecas externas adicionais.
+Escolhi um domínio de adoção de animais por permitir demonstrar, com um fluxo compreensível, o catálogo de opções, o formulário público, a persistência com status e a gestão administrativa. Para o frontend, escolhi React com Vite e Material UI, priorizando a construção de uma SPA responsiva com componentes prontos e testados. Para o backend, escolhi AdonisJS com Lucid ORM, que integra validação, migrations e autenticação sem depender de bibliotecas externas adicionais.
 
-Utilizamos SQLite como banco de dados para eliminar a necessidade de configuração de um servidor externo, priorizando a portabilidade do projeto sobre a escalabilidade — decisão adequada ao escopo e volume deste teste, mas que trocaríamos por Postgres num cenário de produção real.
+Usei SQLite como banco de dados para eliminar a necessidade de configuração de um servidor externo, priorizando a portabilidade do projeto sobre a escalabilidade. Essa decisão é adequada ao escopo atual, mas trocaria o banco por PostgreSQL em um cenário de produção real.
 
-Para autenticação, utilizamos access tokens Bearer nativos do AdonisJS em vez de JWT. Essa escolha reduz código de assinatura e validação próprios e mantém os tokens revogáveis diretamente pelo servidor, sem necessidade de lista de revogação separada.
+Para autenticação, usei access tokens do AdonisJS em vez de JWT. Essa escolha reduz código próprio de assinatura e validação e mantém os tokens revogáveis diretamente pelo servidor, sem necessidade de uma lista de revogação separada.
 
-O campo de foto do animal aceita apenas URL externa, sem upload de arquivo. Implementar upload exigiria armazenamento, processamento de imagem e uma superfície de segurança adicional que consideramos fora do núcleo avaliado neste teste.
+O campo de foto do animal aceita apenas URL externa, sem upload de arquivo. Implementar upload exigiria armazenamento, processamento de imagem e uma superfície de segurança adicional que considerei fora do núcleo avaliado neste teste.
 
 ## Regras de negócio e casos-limite
 
@@ -23,20 +23,50 @@ O campo de foto do animal aceita apenas URL externa, sem upload de arquivo. Impl
 
 ## Testes automatizados
 
-Priorizamos os fluxos que não podem quebrar em produção: criação de pedido válido, rejeição de entrada inválida, rejeição de pedido para animal indisponível, bloqueio de pedido pendente duplicado, bloqueio do painel sem autenticação, login e logout, acesso autorizado com token válido, confirmação de pedido, inativação automática do animal, cancelamento manual e em cascata, bloqueio de alteração de um pedido já finalizado, resumo, exportação CSV, CRUD de animais e proteção contra exclusão com pedidos vinculados. A build de produção do frontend é validada separadamente. Os testes usam um arquivo SQLite próprio (`db.test.sqlite3`), separado do banco de desenvolvimento, para que a reversão das migrations ao final da suíte não apague os dados locais.
+Priorizo os fluxos que não podem quebrar em produção: criação de pedido válido, rejeição de entrada inválida, rejeição de pedido para animal indisponível, bloqueio de pedido pendente duplicado, bloqueio do painel sem autenticação, login e logout, acesso autorizado com token válido, confirmação de pedido, inativação automática do animal, cancelamento manual e em cascata, bloqueio de alteração de um pedido já finalizado, resumo, exportação CSV, CRUD de animais e proteção contra exclusão com pedidos vinculados. A build de produção do frontend é validada separadamente. Os testes usam um arquivo SQLite próprio (`db.test.sqlite3`), separado do banco de desenvolvimento, para que a reversão das migrations ao final da suíte não apague os dados locais.
 
 ## Escopo não implementado
 
-Optamos por não implementar envio de e-mail real, upload de arquivos, bloqueio de conta após tentativas de login malsucedidas e deploy em ambiente de produção. Essas funcionalidades exigiriam infraestrutura adicional (SMTP, armazenamento de arquivos e ambiente de hospedagem) e não eram necessárias para validar o núcleo funcional exigido pela especificação.
+Optei por não implementar envio de e-mail real, upload de arquivos, bloqueio de conta após tentativas de login malsucedidas e deploy em ambiente de produção. Essas funcionalidades exigiriam infraestrutura adicional (SMTP, armazenamento de arquivos e ambiente de hospedagem) e não eram necessárias para validar o núcleo funcional exigido pela especificação.
 
-Como melhorias além do núcleo, implementamos contadores de pedidos e animais disponíveis no painel, proteção contra pedidos pendentes duplicados para o mesmo animal e e-mail, e exportação CSV da listagem filtrada. Elas foram escolhidas por reduzirem trabalho operacional real sem ampliar significativamente a complexidade do sistema.
+Como melhorias além do núcleo, implementei contadores de pedidos e animais disponíveis no painel, proteção contra pedidos pendentes duplicados para o mesmo animal e e-mail, e exportação CSV da listagem filtrada. Essas melhorias foram escolhidas por reduzirem trabalho operacional real sem ampliar significativamente a complexidade do sistema.
 
 ## Uso de IA
 
-Utilizamos IA de forma intensiva ao longo de todo o desenvolvimento: geração do código de backend (migrations, models, controllers, validadores, testes) e de frontend (componentes, hooks, páginas), além de apoio ativo no diagnóstico de problemas de ambiente. As decisões de produto — tema, stack, regras de negócio e escopo — foram sempre discutidas e definidas por nós; o código foi então implementado com apoio da IA e revisado antes de cada entrega.
+Usei IA como ferramenta de apoio ao desenvolvimento, principalmente para acelerar a criação inicial de estruturas, rascunhos e trechos repetitivos. Esse apoio incluiu:
 
-Um exemplo de decisão tomada contra a sugestão da IA: na definição da arquitetura de frontend, a IA sugeriu um monólito (Adonis servindo páginas via Edge, sem SPA separada), argumentando que reduziria a complexidade de configuração — CORS, dois processos, dois ambientes. Optamos por manter React e Material UI como SPA separada mesmo assim, por ser a stack em que temos maior domínio prático, o que se refletiu diretamente na qualidade e velocidade de implementação da interface.
+- sugestões de migrations, modelos, controllers e validadores no backend;
+- sugestões de componentes, hooks e páginas no frontend;
+- geração inicial de testes funcionais;
+- apoio ao diagnóstico de erros de configuração e de ambiente;
+- sugestões de documentação e refinamento textual.
 
-Um caso concreto de falsa sensação de segurança fornecida pela IA: o comando `tsc --noEmit`, executado isoladamente na raiz do projeto frontend, reportava zero erros de tipo e foi usado como sinal de que o código estava correto durante parte do desenvolvimento. Somente ao executar o build de produção real (`npm run build`, que utiliza `tsc -b` com project references) identificamos um import relativo incorreto em `components/admin/AdminLayout.tsx` — o `tsc --noEmit` isolado não estava de fato verificando esses arquivos. A partir dessa descoberta, passamos a validar exclusivamente com o comando de build real.
+A IA não tomou sozinha as decisões de produto ou arquitetura. Eu defini o domínio do projeto, escolhi a stack, revisei o escopo e as regras de negócio, integrei os trechos gerados e alterei o que não atendia ao comportamento esperado. O código resultante foi revisado e validado por meio da execução dos testes e builds do projeto.
 
-Outro problema identificado apenas em teste manual, fora da cobertura automatizada: uma das fotos do seed de animais, referenciada por um ID fixo do Unsplash, deixou de carregar após a foto original sair do ar na fonte externa. Corrigimos trocando por uma fonte de imagem mais estável e adicionando um fallback visual no card para qualquer imagem que falhe ao carregar.
+### Decisões tomadas por mim
+
+- Defini o tema do projeto como uma ONG fictícia de adoção responsável, com catálogo público, pedido de visita e painel administrativo.
+- Escolhi React com Vite e Material UI para o frontend e AdonisJS com Lucid ORM para a API.
+- Escolhi SQLite para manter o projeto portátil e simples de executar localmente.
+- Decidi manter o frontend como uma SPA separada da API, em vez de usar renderização server-side pelo AdonisJS.
+- Defini os estados `pendente`, `confirmado` e `cancelado`, impedindo que pedidos já finalizados fossem reabertos pela interface.
+- Decidi que confirmar um pedido inativaria o animal e cancelaria os outros pedidos pendentes concorrentes em uma transação.
+- Determinei a proteção contra pedidos pendentes duplicados para o mesmo animal e e-mail.
+- Decidi preservar o histórico de pedidos e impedir a exclusão física de animais que possuem pedidos vinculados.
+- Incluí contadores administrativos e exportação CSV como melhorias operacionais além do fluxo principal.
+- Defini os estados visuais de carregamento, erro e lista vazia no painel.
+- Decidi manter a URL externa de foto como formato do cadastro, sem upload de arquivo, por não haver infraestrutura de armazenamento no escopo.
+- Optei por não implementar envio real de e-mail, bloqueio de conta após tentativas e deploy em produção.
+- Validei o projeto com o build de produção do frontend e os testes funcionais da API.
+
+### Pontos implementados com apoio da IA
+
+Os rascunhos gerados pela IA foram usados em partes do backend e frontend, incluindo migrations, seeders, modelos, controllers, validadores, rotas, testes, componentes, hooks e páginas. Também usei IA para explorar alternativas de implementação e obter sugestões de diagnóstico.
+
+Antes da integração, revisei a coerência das regras, ajustei nomes e estrutura do código, confirmei comportamentos por meio de testes ou execução local e corrigi inconsistências encontradas. Assim, a IA atuou como apoio à implementação; a seleção de decisões, o controle do escopo e a validação final do projeto foram feitos por mim.
+
+### Limitações aprendidas durante a validação
+
+Um exemplo de decisão tomada contra a sugestão da IA foi a arquitetura do frontend. A IA sugeriu um monólito com o AdonisJS servindo páginas via Edge, sem uma SPA separada, argumentando que isso reduziria CORS, processos e configurações. Mantive React e Material UI como uma SPA separada por considerar essa a stack adequada ao projeto.
+
+Outro problema surgiu em teste manual fora da cobertura automatizada: uma foto do seed de animais deixou de carregar porque a imagem original saiu do ar na fonte externa. Substituí essa referência e adicionei fallback visual no card para qualquer imagem que falhe ao carregar.
